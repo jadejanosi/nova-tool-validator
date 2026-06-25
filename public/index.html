@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA — Tool Idea Validator</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --dark: #0F172A;
+    --teal: #1D9E75;
+    --teal-light: #E3F8F9;
+    --teal-mid: #CCF2F3;
+    --teal-border: #9FE1CB;
+    --gray-bg: #F8FAFB;
+    --gray-text: #6B7280;
+    --grad: linear-gradient(135deg, #054e6f 0%, #095c6e 50%, #0a696b 100%);
+  }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 16px;
+    background: #f0f4f8;
+    color: var(--dark);
+    margin: 0;
+    padding: 24px 16px 48px;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--grad);
+    padding: 44px 52px 36px;
+    position: relative; overflow: hidden;
+  }
+  .header::after {
+    content: ''; position: absolute;
+    bottom: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%; background: rgba(255,255,255,0.05);
+  }
+  .header::before {
+    content: ''; position: absolute;
+    top: -50px; right: 100px;
+    width: 130px; height: 130px;
+    border-radius: 50%; background: rgba(255,255,255,0.04);
+  }
+  .course-tag {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: #9FE1CB; margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 900; font-size: 34px;
+    color: #fff; line-height: 1.15; margin-bottom: 10px;
+  }
+  .header-sub { font-size: 15px; color: #CCF2F3; line-height: 1.6; max-width: 560px; }
+  .module-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 5px 18px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 11px; font-weight: 700;
+    color: #fff; letter-spacing: 1px;
+    text-transform: uppercase; margin-top: 18px;
+  }
+
+  /* BODY */
+  .body { padding: 44px 52px 52px; }
+
+  .intro {
+    background: var(--teal-light);
+    border-left: 5px solid var(--teal);
+    border-radius: 0 10px 10px 0;
+    padding: 18px 22px; margin-bottom: 36px;
+    font-size: 15px; color: var(--dark); line-height: 1.75;
+  }
+  .intro strong { font-weight: 700; color: #054e6f; }
+
+  /* CRITERIA PREVIEW */
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+  .criteria-item {
+    background: var(--gray-bg);
+    border: 1.5px solid var(--teal-mid);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .criteria-icon { font-size: 22px; margin-bottom: 6px; }
+  .criteria-name {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 11px; font-weight: 700;
+    color: #054e6f; text-transform: uppercase;
+    letter-spacing: 0.8px; line-height: 1.3;
+  }
+  .criteria-max { font-size: 12px; color: var(--gray-text); margin-top: 4px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 800; font-size: 11px;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: #fff; background: var(--dark);
+    padding: 9px 18px; border-radius: 6px;
+    margin-bottom: 20px; margin-top: 36px;
+    display: block;
+  }
+
+  /* FORM */
+  .field-group { margin-bottom: 20px; }
+  .field-label {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 12px; font-weight: 700;
+    color: #054e6f; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 6px; display: block;
+  }
+  .field-hint {
+    font-size: 13px; color: var(--gray-text);
+    font-style: italic; margin-bottom: 8px; line-height: 1.5;
+  }
+  textarea.fi, input.fi {
+    width: 100%;
+    background: var(--gray-bg);
+    border: 1.5px solid var(--teal-mid);
+    border-radius: 8px;
+    font-family: 'Nunito Sans', sans-serif;
+    font-size: 15px; color: var(--dark);
+    padding: 13px 16px; outline: none;
+    resize: none; transition: border-color 0.2s;
+    -webkit-appearance: none; display: block;
+  }
+  textarea.fi { height: 100px; line-height: 1.6; }
+  textarea.fi:focus, input.fi:focus {
+    border-color: var(--teal); background: #f0fdf9;
+  }
+  textarea.fi::placeholder, input.fi::placeholder {
+    color: #B0BEC5; font-style: italic; font-size: 14px;
+  }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* SUBMIT */
+  .submit-wrap { margin-top: 28px; }
+  .submit-btn {
+    background: var(--teal); color: #fff;
+    border: none; border-radius: 10px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 16px; font-weight: 800;
+    padding: 16px 40px; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .submit-btn:hover { background: #166d52; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #9FE1CB; cursor: not-allowed; }
+
+  /* LOADING */
+  .loading { display: none; text-align: center; padding: 52px 0; }
+  .loading.show { display: block; }
+  .spinner {
+    width: 48px; height: 48px;
+    border: 4px solid var(--teal-mid);
+    border-top-color: var(--teal);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 16px; font-weight: 700; color: var(--gray-text);
+  }
+  .loading-sub { font-size: 14px; color: #B0BEC5; margin-top: 6px; }
+
+  /* RESULTS */
+  .results { display: none; }
+  .results.show { display: block; }
+
+  /* VERDICT */
+  .verdict-banner {
+    border-radius: 14px; padding: 28px 32px;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .verdict-banner.go { background: #D1FAE5; border: 2px solid var(--teal); }
+  .verdict-banner.nogo { background: #FEE2E2; border: 2px solid #EF4444; }
+  .verdict-banner.maybe { background: #FEF3C7; border: 2px solid #F59E0B; }
+
+  .verdict-icon { font-size: 48px; flex-shrink: 0; }
+  .verdict-text { flex: 1; }
+  .verdict-label {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px;
+  }
+  .verdict-banner.go .verdict-label { color: #065F46; }
+  .verdict-banner.nogo .verdict-label { color: #991B1B; }
+  .verdict-banner.maybe .verdict-label { color: #92400E; }
+  .verdict-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 26px; font-weight: 900;
+    color: var(--dark); margin-bottom: 6px; line-height: 1.2;
+  }
+  .verdict-desc { font-size: 15px; color: #374151; line-height: 1.6; }
+
+  .total-score { text-align: center; flex-shrink: 0; min-width: 100px; }
+  .score-num {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-weight: 900; font-size: 56px;
+    color: var(--dark); line-height: 1;
+  }
+  .score-denom {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 16px; color: var(--gray-text); font-weight: 700;
+  }
+  .score-label {
+    font-size: 11px; color: var(--gray-text);
+    text-transform: uppercase; letter-spacing: 1px; margin-top: 4px;
+  }
+
+  /* SCORE BARS */
+  .score-bars { margin-bottom: 28px; }
+  .score-bar-item {
+    background: var(--gray-bg);
+    border: 1.5px solid var(--teal-mid);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 10px;
+  }
+  .score-bar-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+  .score-bar-name {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--dark); display: flex; align-items: center; gap: 8px;
+  }
+  .score-bar-val {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 18px; font-weight: 900; color: var(--dark);
+  }
+  .score-bar-track {
+    height: 8px; background: var(--teal-mid);
+    border-radius: 99px; overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%; border-radius: 99px;
+    transition: width 1s ease;
+  }
+  .score-bar-fill.low { background: linear-gradient(90deg, #EF4444, #F97316); }
+  .score-bar-fill.mid { background: linear-gradient(90deg, #F59E0B, #EAB308); }
+  .score-bar-fill.high { background: var(--grad); }
+  .score-bar-feedback {
+    font-size: 13px; color: var(--gray-text);
+    margin-top: 8px; line-height: 1.5; font-style: italic;
+  }
+
+  /* INSIGHTS */
+  .insight-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 14px; margin-bottom: 28px;
+  }
+  .insight-card { border-radius: 10px; padding: 18px 20px; border: 1.5px solid var(--teal-mid); }
+  .insight-card.strength { background: #D1FAE5; border-color: var(--teal-border); }
+  .insight-card.weakness { background: #FEE2E2; border-color: #FECACA; }
+  .insight-card.nextstep { background: var(--teal-light); border-color: var(--teal-mid); grid-column: 1 / -1; }
+  .insight-label {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;
+  }
+  .insight-card.strength .insight-label { color: #065F46; }
+  .insight-card.weakness .insight-label { color: #991B1B; }
+  .insight-card.nextstep .insight-label { color: #054e6f; }
+  .insight-text { font-size: 14px; line-height: 1.65; color: var(--dark); }
+
+  /* TRY AGAIN */
+  .try-again-btn {
+    background: transparent; color: var(--teal);
+    border: 2px solid var(--teal); border-radius: 10px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px; font-weight: 700;
+    padding: 13px 32px; cursor: pointer;
+    transition: all 0.2s; margin-top: 8px;
+  }
+  .try-again-btn:hover { background: var(--teal-light); }
+
+  /* ERROR */
+  .error-box {
+    background: #FEE2E2; border: 1.5px solid #FECACA;
+    border-radius: 10px; padding: 18px 22px;
+    font-size: 14px; color: #991B1B; line-height: 1.6;
+    display: none; margin-top: 16px;
+  }
+  .error-box.show { display: block; }
+
+  /* PRO TIP */
+  .pro-tip {
+    background: var(--teal-mid); border-radius: 10px;
+    padding: 18px 22px; margin-top: 28px;
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .pro-tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .pro-tip-text { font-size: 14px; color: var(--dark); line-height: 1.7; }
+  .pro-tip-text strong { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 700; color: #054e6f; }
+
+  /* FOOTER */
+  .footer {
+    background: var(--dark); padding: 16px 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 36px;
+  }
+  .footer-brand { font-family: 'Be Vietnam Pro', sans-serif; font-weight: 800; font-size: 15px; color: #9FE1CB; letter-spacing: 1px; }
+  .footer-module { font-size: 12px; color: var(--gray-text); font-style: italic; }
+  .footer-url { font-size: 12px; color: #CCF2F3; opacity: 0.7; }
+
+  @media (max-width: 640px) {
+    .body { padding: 28px 24px 36px; }
+    .header { padding: 32px 24px 28px; }
+    .footer { padding: 16px 24px; flex-direction: column; gap: 6px; text-align: center; }
+    .criteria-grid { grid-template-columns: repeat(3, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .verdict-banner { flex-direction: column; text-align: center; }
+    .insight-grid { grid-template-columns: 1fr; }
+    .insight-card.nextstep { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="course-tag">NOVA — AI Tool Course</div>
+    <h1>Tool Idea Validator</h1>
+    <div class="header-sub">Describe your tool idea and get an honest score across 5 criteria before you spend a single hour building it.</div>
+    <div class="module-badge">Module 0 · Lesson 4</div>
+  </div>
+
+  <div class="body">
+
+    <div class="intro">
+      <strong>Do this before you build anything.</strong> The fastest way to waste time in NOVA is to start building a tool nobody wants. This validator scores your idea across five criteria and gives you a clear go or no-go — so every hour you spend building is pointed at something that will actually work.
+    </div>
+
+    <div class="criteria-grid">
+      <div class="criteria-item">
+        <div class="criteria-icon">🎯</div>
+        <div class="criteria-name">Audience Clarity</div>
+        <div class="criteria-max">/ 10</div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-icon">🔥</div>
+        <div class="criteria-name">Problem Specificity</div>
+        <div class="criteria-max">/ 10</div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-icon">💎</div>
+        <div class="criteria-name">Output Value</div>
+        <div class="criteria-max">/ 10</div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-icon">📧</div>
+        <div class="criteria-name">Lead Gen Potential</div>
+        <div class="criteria-max">/ 10</div>
+      </div>
+      <div class="criteria-item">
+        <div class="criteria-icon">⚡</div>
+        <div class="criteria-name">Uniqueness</div>
+        <div class="criteria-max">/ 10</div>
+      </div>
+    </div>
+
+    <div id="form-section">
+      <div class="section-title">Describe Your Tool Idea</div>
+
+      <div class="field-group">
+        <span class="field-label">What does your tool do?</span>
+        <div class="field-hint">One or two sentences. What does the user input and what do they get out?</div>
+        <textarea class="fi" id="tool-description" placeholder="e.g. A fitness coach enters their client's current training schedule and goals, and the tool outputs a personalized recovery protocol with specific recommendations for sleep, nutrition, and rest days."></textarea>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <span class="field-label">Who is it for?</span>
+          <div class="field-hint">Be specific — not "small business owners" but "freelance photographers who struggle with client onboarding."</div>
+          <textarea class="fi" id="target-audience" style="height:90px;" placeholder="e.g. Fitness coaches with 1-on-1 clients spending too much time writing custom plans"></textarea>
+        </div>
+        <div class="field-group">
+          <span class="field-label">What problem does it solve?</span>
+          <div class="field-hint">The painful, specific problem — not just "saves time."</div>
+          <textarea class="fi" id="problem-solved" style="height:90px;" placeholder="e.g. Coaches spend 2+ hours per client writing recovery plans from scratch every week"></textarea>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <span class="field-label">Your niche or industry</span>
+          <div class="field-hint">The space you work in or are building this for.</div>
+          <input class="fi" type="text" id="niche" placeholder="e.g. Fitness coaching, personal finance, real estate">
+        </div>
+        <div class="field-group">
+          <span class="field-label">How will you share this tool? (optional)</span>
+          <div class="field-hint">Instagram, blog, email list, Manychat, paid product...</div>
+          <input class="fi" type="text" id="distribution" placeholder="e.g. Instagram DM via Manychat keyword">
+        </div>
+      </div>
+
+      <div class="submit-wrap">
+        <button class="submit-btn" id="validate-btn" onclick="validateIdea()">
+          <span>Validate My Idea</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <div class="error-box" id="error-box">Please fill in the tool description, target audience, and problem before validating.</div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Analyzing your tool idea...</div>
+      <div class="loading-sub">Scoring across 5 criteria. This takes about 10 seconds.</div>
+    </div>
+
+    <div class="results" id="results">
+      <div class="section-title">Your Validation Results</div>
+
+      <div id="verdict-banner" class="verdict-banner">
+        <div class="verdict-icon" id="verdict-icon"></div>
+        <div class="verdict-text">
+          <div class="verdict-label" id="verdict-label"></div>
+          <div class="verdict-title" id="verdict-title"></div>
+          <div class="verdict-desc" id="verdict-desc"></div>
+        </div>
+        <div class="total-score">
+          <div class="score-num" id="total-score-num">—</div>
+          <div class="score-denom">/ 50</div>
+          <div class="score-label">Total Score</div>
+        </div>
+      </div>
+
+      <div class="score-bars" id="score-bars"></div>
+      <div class="insight-grid" id="insight-grid"></div>
+
+      <button class="try-again-btn" onclick="resetForm()">Validate a Different Idea</button>
+
+      <div class="pro-tip">
+        <div class="pro-tip-icon">⚡</div>
+        <div class="pro-tip-text">
+          <strong>Score 35 or above?</strong> Head straight to Module 1 — you have a solid idea worth building. <strong>Below 35?</strong> Read the feedback carefully, adjust your concept based on the lowest-scoring criteria, and run it through again before you start building.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <div class="footer-brand">NOVA</div>
+    <div class="footer-module">Module 0 — Start Here</div>
+    <div class="footer-url">jadejanosi.com</div>
+  </div>
+
+</div>
+
+<script>
+async function validateIdea() {
+  const description = document.getElementById('tool-description').value.trim();
+  const audience = document.getElementById('target-audience').value.trim();
+  const problem = document.getElementById('problem-solved').value.trim();
+  const niche = document.getElementById('niche').value.trim();
+  const distribution = document.getElementById('distribution').value.trim();
+  const errorBox = document.getElementById('error-box');
+  const btn = document.getElementById('validate-btn');
+
+  errorBox.classList.remove('show');
+
+  if (!description || !audience || !problem) {
+    errorBox.classList.add('show');
+    return;
+  }
+
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('loading').classList.add('show');
+  btn.disabled = true;
+
+  try {
+    const response = await fetch('/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description, audience, problem, niche, distribution })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) throw new Error(result.error || 'Unknown error');
+
+    displayResults(result);
+
+  } catch (err) {
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('form-section').style.display = 'block';
+    errorBox.textContent = 'Something went wrong — please try again in a moment.';
+    errorBox.classList.add('show');
+    btn.disabled = false;
+  }
+}
+
+function displayResults(r) {
+  document.getElementById('loading').classList.remove('show');
+
+  const banner = document.getElementById('verdict-banner');
+  const icon = document.getElementById('verdict-icon');
+  const label = document.getElementById('verdict-label');
+  const title = document.getElementById('verdict-title');
+  const desc = document.getElementById('verdict-desc');
+  const scoreNum = document.getElementById('total-score-num');
+
+  banner.className = 'verdict-banner';
+  if (r.verdict === 'Go') {
+    banner.classList.add('go'); icon.textContent = '🚀'; label.textContent = 'Verdict: Go';
+  } else if (r.verdict === 'Rethink') {
+    banner.classList.add('nogo'); icon.textContent = '🔧'; label.textContent = 'Verdict: Rethink';
+  } else {
+    banner.classList.add('maybe'); icon.textContent = '⚡'; label.textContent = 'Verdict: Refine';
+  }
+
+  title.textContent = r.verdict_title || r.verdict;
+  desc.textContent = r.verdict_description;
+  scoreNum.textContent = r.total;
+
+  const criteria = [
+    { key: 'audience_clarity', label: 'Audience Clarity', icon: '🎯' },
+    { key: 'problem_specificity', label: 'Problem Specificity', icon: '🔥' },
+    { key: 'output_value', label: 'Output Value', icon: '💎' },
+    { key: 'lead_gen_potential', label: 'Lead Gen Potential', icon: '📧' },
+    { key: 'uniqueness', label: 'Uniqueness', icon: '⚡' },
+  ];
+
+  const barsContainer = document.getElementById('score-bars');
+  barsContainer.innerHTML = '';
+  criteria.forEach(c => {
+    const item = r[c.key];
+    const score = item.score;
+    const pct = (score / 10) * 100;
+    const fillClass = score <= 4 ? 'low' : score <= 6 ? 'mid' : 'high';
+    barsContainer.innerHTML += `
+    <div class="score-bar-item">
+      <div class="score-bar-header">
+        <div class="score-bar-name">${c.icon} ${c.label}</div>
+        <div class="score-bar-val">${score} / 10</div>
+      </div>
+      <div class="score-bar-track">
+        <div class="score-bar-fill ${fillClass}" style="width:0%" data-pct="${pct}"></div>
+      </div>
+      <div class="score-bar-feedback">${item.feedback}</div>
+    </div>`;
+  });
+
+  document.getElementById('insight-grid').innerHTML = `
+    <div class="insight-card strength">
+      <div class="insight-label">Top Strength</div>
+      <div class="insight-text">${r.top_strength}</div>
+    </div>
+    <div class="insight-card weakness">
+      <div class="insight-label">Most Important Fix</div>
+      <div class="insight-text">${r.top_weakness}</div>
+    </div>
+    <div class="insight-card nextstep">
+      <div class="insight-label">Your Next Step</div>
+      <div class="insight-text">${r.next_step}</div>
+    </div>`;
+
+  document.getElementById('results').classList.add('show');
+
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      bar.style.width = bar.dataset.pct + '%';
+    });
+  }, 100);
+}
+
+function resetForm() {
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('form-section').style.display = 'block';
+  ['tool-description','target-audience','problem-solved','niche','distribution'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('score-bars').innerHTML = '';
+  document.getElementById('insight-grid').innerHTML = '';
+  document.getElementById('error-box').classList.remove('show');
+  document.getElementById('validate-btn').disabled = false;
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
